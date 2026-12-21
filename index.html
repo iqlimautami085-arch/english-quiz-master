@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Quiz Master</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #171c45, #392b75, #126b83);
+  color: white;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  max-width: 750px;
+  margin: 25px auto;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 22px;
+  padding: 25px;
+  box-shadow: 0 10px 35px rgba(0,0,0,0.25);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 5px;
+  font-size: 30px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #d7e8ff;
+  margin-bottom: 25px;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #43d9d0;
+  color: #10243d;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.88;
+}
+
+.option {
+  background: rgba(255,255,255,0.14);
+  color: white;
+  text-align: left;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.option.selected {
+  background: #43d9d0;
+  color: #10243d;
+}
+
+.option:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.hidden {
+  display: none;
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+  color: #d7e8ff;
+}
+
+.progress {
+  height: 9px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #43d9d0;
+  width: 0%;
+  transition: width 0.3s;
+}
+
+.question-box {
+  background: rgba(0,0,0,0.18);
+  border-radius: 15px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+#question {
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+#dialogue {
+  color: #b9f5ee;
+  white-space: pre-line;
+  line-height: 1.7;
+}
+
+.feedback {
+  padding: 12px;
+  margin-top: 15px;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+.correct {
+  background: rgba(25,180,100,0.25);
+}
+
+.wrong {
+  background: rgba(255,80,80,0.25);
+}
+
+.result-score {
+  text-align: center;
+  font-size: 55px;
+  font-weight: bold;
+  color: #43d9d0;
+  margin: 20px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+td, th {
+  padding: 12px 5px;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+  text-align: left;
+}
+
+.small {
+  color: #d7e8ff;
+  font-size: 13px;
+}
+
+@media(max-width: 500px) {
+  body { padding: 10px; }
+  .container { padding: 18px; margin: 10px auto; }
+  h1 { font-size: 24px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <section id="startScreen">
+    <h1>ENGLISH QUIZ MASTER</h1>
+    <p class="subtitle">Learn English • Practice • Improve</p>
+
+    <h3>Welcome, Student!</h3>
+    <p>Masukkan nama dan pilih tingkat kesulitan untuk memulai kuis.</p>
+
+    <input id="playerName" type="text"
+      placeholder="Masukkan nama kamu">
+
+    <label for="level"><b>Pilih tingkat kesulitan:</b></label>
+    <select id="level">
+      <option value="easy">Easy - Mudah</option>
+      <option value="medium">Medium - Sedang</option>
+      <option value="hard">Hard - Sulit</option>
+    </select>
+
+    <button onclick="startQuiz()">START QUIZ</button>
+
+    <p class="small">
+      15 Questions • 3 Categories • Maximum Score 100
+    </p>
+  </section>
+
+  <section id="quizScreen" class="hidden">
+
+    <h2 id="welcome"></h2>
+
+    <div class="info">
+      <span id="category"></span>
+      <span id="number"></span>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="question-box">
+      <p id="dialogue"></p>
+      <h3 id="question"></h3>
+    </div>
+
+    <div id="options"></div>
+
+    <div id="vocabArea" class="hidden">
+      <input id="vocabAnswer" type="text"
+        placeholder="Type your English answer">
+      <button id="checkVocab" onclick="checkVocabulary()">
+        CHECK ANSWER
+      </button>
+    </div>
+
+    <div id="feedback" class="hidden feedback"></div>
+
+    <button id="nextButton" class="hidden"
+      onclick="nextQuestion()">NEXT QUESTION</button>
+
+  </section>
+
+  <section id="resultScreen" class="hidden">
+    <h1>QUIZ COMPLETED!</h1>
+    <p class="subtitle">Congratulations!</p>
+
+    <h3 id="resultName" style="text-align:center"></h3>
+
+    <div class="result-score" id="finalScore">0</div>
+    <p id="grade" style="text-align:center;font-size:20px"></p>
+
+    <h3>Score Details</h3>
+
+    <table>
+      <tr>
+        <th>Category</th>
+        <th>Score</th>
+        <th>Maximum</th>
+      </tr>
+      <tr>
+        <td>Conversation</td>
+        <td id="conversationScore">0</td>
+        <td>30</td>
+      </tr>
+      <tr>
+        <td>Sentence Completion</td>
+        <td id="sentenceScore">0</td>
+        <td>35</td>
+      </tr>
+      <tr>
+        <td>Vocabulary</td>
+        <td id="vocabularyScore">0</td>
+        <td>35</td>
+      </tr>
+    </table>
+
+    <p id="resultMessage" style="text-align:center"></p>
+
+    <button onclick="location.reload()">PLAY AGAIN</button>
+  </section>
+
+</div>
+
+<script>
+
+const questions = {
+
+easy: [
+{
+type:"Conversation",
+dialogue:"A: Good morning, Lisa!\nB: Good morning, Anna!",
+question:"What should Anna say next?",
+options:["Good night!","How are you?","Goodbye!","See you tomorrow!"],
+answer:"How are you?",
+explanation:"How are you? digunakan untuk menanyakan kabar."
+},
+{
+type:"Conversation",
+dialogue:"A: Thank you for helping me.\nB: You're welcome!",
+question:"What does 'You're welcome' mean?",
+options:["Sama-sama","Selamat malam","Maaf","Sampai jumpa"],
+answer:"Sama-sama",
+explanation:"You're welcome berarti sama-sama."
+},
+{
+type:"Conversation",
+dialogue:"A: What is your name?\nB: My name is Rina.",
+question:"What did A ask?",
+options:["Your age","Your name","Your school","Your hobby"],
+answer:"Your name",
+explanation:"What is your name? artinya siapa namamu?"
+},
+{
+type:"Conversation",
+dialogue:"A: I'm sorry.\nB: That's okay.",
+question:"What does 'I'm sorry' express?",
+options:["Apology","Happiness","Greeting","Invitation"],
+answer:"Apology",
+explanation:"I'm sorry digunakan untuk meminta maaf."
+},
+{
+type:"Conversation",
+dialogue:"A: See you tomorrow!\nB: See you!",
+question:"When will they meet again?",
+options:["Yesterday","Tomorrow","Last week","Tonight"],
+answer:"Tomorrow",
+explanation:"See you tomorrow berarti sampai jumpa besok."
+},
+
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"She _____ a student.",
+options:["am","is","are","be"],
+answer:"is",
+explanation:"She dipasangkan dengan is."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"I _____ happy today.",
+options:["is","are","am","be"],
+answer:"am",
+explanation:"I dipasangkan dengan am."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"They _____ playing football.",
+options:["is","am","are","be"],
+answer:"are",
+explanation:"They dipasangkan dengan are."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"My mother _____ cooking.",
+options:["is","are","am","be"],
+answer:"is",
+explanation:"My mother adalah subjek tunggal."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"We _____ English every day.",
+options:["study","studies","studying","studied"],
+answer:"study",
+explanation:"We menggunakan kata kerja dasar study."
+},
+
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Buku",
+answer:"book",
+explanation:"Buku dalam bahasa Inggris adalah Book."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Sekolah",
+answer:"school",
+explanation:"Sekolah dalam bahasa Inggris adalah School."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Cantik",
+answer:"beautiful",
+explanation:"Cantik dalam bahasa Inggris adalah Beautiful."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Air",
+answer:"water",
+explanation:"Air dalam bahasa Inggris adalah Water."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Persahabatan",
+answer:"friendship",
+explanation:"Persahabatan dalam bahasa Inggris adalah Friendship."
+}
+],
+
+medium: [
+{
+type:"Conversation",
+dialogue:"A: Would you like to join our study group?\nB: That sounds great!",
+question:"What does B mean?",
+options:["B refuses","B agrees","B is angry","B is confused"],
+answer:"B agrees",
+explanation:"That sounds great menunjukkan persetujuan."
+},
+{
+type:"Conversation",
+dialogue:"A: Could you help me with this assignment?\nB: Of course!",
+question:"What does B offer?",
+options:["Help","Food","Money","A book"],
+answer:"Help",
+explanation:"Of course menunjukkan kesediaan membantu."
+},
+{
+type:"Conversation",
+dialogue:"A: Why were you absent yesterday?\nB: I had a fever.",
+question:"Why was B absent?",
+options:["A family trip","A fever","A competition","A meeting"],
+answer:"A fever",
+explanation:"B tidak hadir karena demam."
+},
+{
+type:"Conversation",
+dialogue:"A: What do you think about this movie?\nB: I think it is interesting.",
+question:"What is B expressing?",
+options:["An opinion","An apology","An order","A warning"],
+answer:"An opinion",
+explanation:"What do you think meminta pendapat."
+},
+{
+type:"Conversation",
+dialogue:"A: I'm afraid I cannot attend the meeting.\nB: No problem. Thank you for telling me.",
+question:"What does A communicate?",
+options:["An inability to attend","An invitation","A compliment","A congratulations"],
+answer:"An inability to attend",
+explanation:"A mengatakan tidak dapat menghadiri pertemuan."
+},
+
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"If I _____ enough time, I will visit you.",
+options:["have","has","had","having"],
+answer:"have",
+explanation:"First conditional menggunakan present simple pada klausa if."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"She has lived here _____ 2020.",
+options:["for","since","during","at"],
+answer:"since",
+explanation:"Since digunakan untuk titik awal waktu."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"The students _____ their homework yesterday.",
+options:["finish","finishes","finished","finishing"],
+answer:"finished",
+explanation:"Yesterday menunjukkan simple past."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"This book is _____ than that one.",
+options:["interesting","more interesting","most interesting","interest"],
+answer:"more interesting",
+explanation:"More interesting digunakan untuk perbandingan."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"She _____ to the library every Sunday.",
+options:["go","goes","going","gone"],
+answer:"goes",
+explanation:"She menggunakan kata kerja dengan akhiran -s."
+},
+
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Keberanian",
+answer:"courage",
+explanation:"Keberanian dalam bahasa Inggris adalah Courage."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Lingkungan",
+answer:"environment",
+explanation:"Lingkungan dalam bahasa Inggris adalah Environment."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Kejujuran",
+answer:"honesty",
+explanation:"Kejujuran dalam bahasa Inggris adalah Honesty."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Pengalaman",
+answer:"experience",
+explanation:"Pengalaman dalam bahasa Inggris adalah Experience."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Kesempatan",
+answer:"opportunity",
+explanation:"Kesempatan dalam bahasa Inggris adalah Opportunity."
+}
+],
+
+hard: [
+{
+type:"Conversation",
+dialogue:"A: I believe education plays a crucial role in society.\nB: I couldn't agree more.",
+question:"What does B express?",
+options:["Strong agreement","Disagreement","Uncertainty","Anger"],
+answer:"Strong agreement",
+explanation:"I couldn't agree more berarti sangat setuju."
+},
+{
+type:"Conversation",
+dialogue:"A: Would you mind explaining this concept again?\nB: Not at all. Let me explain it.",
+question:"What does B show?",
+options:["Willingness to help","Refusal","Disappointment","Confusion"],
+answer:"Willingness to help",
+explanation:"Not at all menunjukkan kesediaan membantu."
+},
+{
+type:"Conversation",
+dialogue:"A: Despite the difficulties, she managed to finish the project.\nB: That's impressive!",
+question:"What does B express?",
+options:["Admiration","Fear","Disagreement","Sadness"],
+answer:"Admiration",
+explanation:"That's impressive menunjukkan kekaguman."
+},
+{
+type:"Conversation",
+dialogue:"A: I suggest we postpone the event due to the weather.\nB: I think that would be the wisest decision.",
+question:"What is B's response?",
+options:["Agreement with a suggestion","Rejection","Complaint","Invitation"],
+answer:"Agreement with a suggestion",
+explanation:"B setuju dengan usulan untuk menunda acara."
+},
+{
+type:"Conversation",
+dialogue:"A: Had I known about the schedule, I would have arrived earlier.\nB: Unfortunately, it was announced late.",
+question:"What does A imply?",
+options:["A did not know the schedule","A arrived early","A changed the schedule","A forgot the event"],
+answer:"A did not know the schedule",
+explanation:"Had I known menunjukkan situasi yang berlawanan dengan masa lalu."
+},
+
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"If she had studied harder, she _____ the examination.",
+options:["will pass","would pass","would have passed","passes"],
+answer:"would have passed",
+explanation:"Third conditional menggunakan would have + past participle."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"Neither the teacher nor the students _____ aware of the change.",
+options:["was","were","is","be"],
+answer:"were",
+explanation:"Pada pola neither...nor, kata kerja mengikuti subjek terdekat."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"The report _____ by the committee before publication.",
+options:["reviewed","was reviewed","reviewing","has review"],
+answer:"was reviewed",
+explanation:"Kalimat ini menggunakan passive voice."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"She speaks English as fluently as her brother _____.",
+options:["do","does","is","has"],
+answer:"does",
+explanation:"Does menggantikan kata kerja speaks."
+},
+{
+type:"Sentence Completion",
+dialogue:"",
+question:"By the time we arrived, the train _____.",
+options:["leaves","has left","had left","will leave"],
+answer:"had left",
+explanation:"Past perfect digunakan untuk kejadian yang lebih dahulu terjadi di masa lalu."
+},
+
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Kebijaksanaan",
+answer:"wisdom",
+explanation:"Kebijaksanaan dalam bahasa Inggris adalah Wisdom."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Tanggung jawab",
+answer:"responsibility",
+explanation:"Tanggung jawab dalam bahasa Inggris adalah Responsibility."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Kesalahpahaman",
+answer:"misunderstanding",
+explanation:"Kesalahpahaman dalam bahasa Inggris adalah Misunderstanding."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Keberhasilan",
+answer:"achievement",
+explanation:"Keberhasilan dalam bahasa Inggris adalah Achievement."
+},
+{
+type:"Vocabulary",
+dialogue:"Terjemahkan ke dalam bahasa Inggris.",
+question:"Kesadaran",
+answer:"awareness",
+explanation:"Kesadaran dalam bahasa Inggris adalah Awareness."
+}
+]
+
+};
+
+const weights = {
+  "Conversation": 6,
+  "Sentence Completion": 7,
+  "Vocabulary": 7
+};
+
+let player = "";
+let quiz = [];
+let current = 0;
+let totalScore = 0;
+let scores = {
+  "Conversation": 0,
+  "Sentence Completion": 0,
+  "Vocabulary": 0
+};
+let answered = false;
+let selectedOption = null;
+
+function startQuiz() {
+  player = document.getElementById("playerName").value.trim();
+
+  if (!player) {
+    alert("Silakan masukkan nama terlebih dahulu!");
+    return;
+  }
+
+  const level = document.getElementById("level").value;
+  quiz = questions[level];
+
+  current = 0;
+  totalScore = 0;
+  scores = {
+    "Conversation": 0,
+    "Sentence Completion": 0,
+    "Vocabulary": 0
+  };
+
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+  document.getElementById("welcome").textContent = "Good luck, " + player + "!";
+
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  selectedOption = null;
+
+  const q = quiz[current];
+
+  document.getElementById("category").textContent = q.type;
+  document.getElementById("number").textContent =
+    "Question " + (current + 1) + " / " + quiz.length;
+
+  document.getElementById("progressBar").style.width =
+    ((current / quiz.length) * 100) + "%";
+
+  document.getElementById("dialogue").textContent = q.dialogue;
+  document.getElementById("question").textContent = q.question;
+
+  document.getElementById("feedback").className = "hidden feedback";
+  document.getElementById("nextButton").classList.add("hidden");
+
+  const options = document.getElementById("options");
+  const vocab = document.getElementById("vocabArea");
+
+  options.innerHTML = "";
+  document.getElementById("vocabAnswer").value = "";
+
+  if (q.type === "Vocabulary") {
+    options.classList.add("hidden");
+    vocab.classList.remove("hidden");
+    document.getElementById("checkVocab").disabled = false;
+  } else {
+    options.classList.remove("hidden");
+    vocab.classList.add("hidden");
+
+    q.options.forEach((option) => {
+      const btn = document.createElement("button");
+      btn.textContent = option;
+      btn.className = "option";
+      btn.onclick = () => chooseAnswer(option, btn);
+      options.appendChild(btn);
+    });
+  }
+}
+
+function chooseAnswer(option, btn) {
+  if (answered) return;
+
+  selectedOption = option;
+
+  document.querySelectorAll(".option").forEach(b => {
+    b.classList.remove("selected");
+  });
+
+  btn.classList.add("selected");
+
+  const q = quiz[current];
+  const correct = option === q.answer;
+
+  finishAnswer(correct);
+}
+
+function checkVocabulary() {
+  if (answered) return;
+
+  const answer = document.getElementById("vocabAnswer").value
+    .trim().toLowerCase();
+
+  if (!answer) {
+    alert("Masukkan jawaban terlebih dahulu!");
+    return;
+  }
+
+  const q = quiz[current];
+  const correct = answer === q.answer.toLowerCase();
+
+  document.getElementById("checkVocab").disabled = true;
+  finishAnswer(correct);
+}
+
+function finishAnswer(correct) {
+  if (answered) return;
+
+  answered = true;
+
+  const q = quiz[current];
+
+  if (correct) {
+    const points = weights[q.type];
+    totalScore += points;
+    scores[q.type] += points;
+  }
+
+  const feedback = document.getElementById("feedback");
+  feedback.classList.remove("hidden");
+  feedback.classList.add(correct ? "correct" : "wrong");
+
+  feedback.innerHTML =
+    (correct
+      ? "<b>Correct! Excellent!</b>"
+      : "<b>Incorrect. Keep practicing!</b>") +
+    "<br>Correct answer: <b>" + q.answer + "</b>" +
+    "<br>" + q.explanation;
+
+  if (q.type !== "Vocabulary") {
+    document.querySelectorAll(".option").forEach(btn => {
+      btn.disabled = true;
+    });
+  }
+
+  document.getElementById("nextButton").classList.remove("hidden");
+  document.getElementById("progressBar").style.width =
+    (((current + 1) / quiz.length) * 100) + "%";
+}
+
+function nextQuestion() {
+  current++;
+
+  if (current < quiz.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+
+  document.getElementById("resultName").textContent =
+    "Student: " + player;
+
+  document.getElementById("finalScore").textContent =
+    totalScore + " / 100";
+
+  document.getElementById("conversationScore").textContent =
+    scores["Conversation"];
+
+  document.getElementById("sentenceScore").textContent =
+    scores["Sentence Completion"];
+
+  document.getElementById("vocabularyScore").textContent =
+    scores["Vocabulary"];
+
+  let grade = "";
+
+  if (totalScore >= 90) grade = "Excellent!";
+  else if (totalScore >= 80) grade = "Very Good!";
+  else if (totalScore >= 70) grade = "Good!";
+  else if (totalScore >= 60) grade = "Fair!";
+  else grade = "Keep Practicing!";
+
+  document.getElementById("grade").textContent = grade;
+
+  document.getElementById("resultMessage").textContent =
+    "Thank you for playing English Quiz Master, " + player + "!";
+}
+
+</script>
+
+</body>
+</html>
